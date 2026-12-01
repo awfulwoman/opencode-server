@@ -1,0 +1,8 @@
+.git
+.github
+tests
+README.md
+renovate.json
+.hadolint.yaml
+.dockerignore
+.gitignore

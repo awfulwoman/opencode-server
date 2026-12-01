@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Managed by the opencode-server image. gh takes its token from GH_TOKEN in the
+# environment, and a container's environment cannot be refreshed while it runs.
+# The token is read from the file the host keeps current, at every invocation.
+set -euo pipefail
+
+if [ -n "${OPENCODE_GITHUB_TOKEN_FILE:-}" ] && [ -r "$OPENCODE_GITHUB_TOKEN_FILE" ]; then
+  GH_TOKEN=$(<"$OPENCODE_GITHUB_TOKEN_FILE")
+  GITHUB_TOKEN=$GH_TOKEN
+  export GH_TOKEN GITHUB_TOKEN
+fi
+
+exec /usr/local/libexec/opencode/gh-real "$@"

@@ -1,0 +1,12 @@
+ignored:
+  # Debian slim is the base, and apt packages are not version-pinned: a pin
+  # would go stale against the archive and break the build. Renovate keeps the
+  # base image itself current.
+  - DL3008
+  # `cd` inside a single RUN keeps the download and install in one layer and
+  # avoids leaving a WORKDIR behind for the next stage.
+  - DL3003
+
+# Fail on real problems. Warnings that are not ignored are still reported but
+# do not fail the job.
+failure-threshold: error

@@ -1,0 +1,13 @@
+# Convenience tools installed with mise on first container start, into /app.
+# One `tool@version` per line. Chosen from the agent's recorded tool-call
+# history: python and jq were the two most-used binaries missing from the
+# image, and uv runs every Python repo here.
+#
+# Editing this file only affects a fresh state volume. On an existing one the
+# tools are already installed; change them with `mise use -g` inside a session.
+python@3.13
+uv@latest
+jq@latest
+ripgrep@latest
+shellcheck@latest
+hadolint@latest
