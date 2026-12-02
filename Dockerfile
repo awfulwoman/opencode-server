@@ -85,7 +85,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
     && apt-get install --no-install-recommends -y \
          bash ca-certificates curl git gzip less libatomic1 libstdc++6 \
-         openssl procps sqlite3 tar unzip xz-utils \
+         openssl procps sqlite3 tar tini unzip xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /usr/local/bin/mise /usr/local/bin/mise
@@ -200,4 +200,8 @@ COPY entrypoint.sh /usr/local/bin/entrypoint
 USER ${USER_UID}:${USER_GID}
 WORKDIR /workspace
 
-ENTRYPOINT ["/usr/local/bin/entrypoint"]
+# tini -g: the first-start seed runs in the background, so PID 1 must forward
+# SIGTERM to the whole process group. Without it, `docker stop` sends SIGTERM to
+# the server only, the seed keeps running as an orphan, and the container can
+# take minutes to disappear.
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/bin/entrypoint"]
