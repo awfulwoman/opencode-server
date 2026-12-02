@@ -43,7 +43,7 @@ the next start; `/app/log/mise-seed.log` has the detail. Set
 | Variable | Meaning |
 |---|---|
 | `OPENCODE_GITHUB_TOKEN_FILE` | File holding a GitHub App installation token, refreshed by the host |
-| `OPENCODE_SERVER_PASSWORD` | Password the server requires from clients |
+| `OPENCODE_SERVER_PASSWORD` | Password the server requires from clients. Set it explicitly: without it the server generates a random one per start. Clients authenticate with HTTP Basic, user `opencode`. |
 | `OPENCODE_CONFIG_CONTENT` | Extra opencode config merged over the disk config (used for the rules glob) |
 | `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n` | Points `credential.helper` at the helper, and rewrites `git@github.com:` to HTTPS |
 | `OPENCODE_SKIP_SEED` | `1` skips the first-start toolchain seed |

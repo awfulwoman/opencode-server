@@ -50,13 +50,19 @@ jobs:
             -v "$PWD/tests:/tests:ro" --entrypoint /bin/bash \
             opencode-server:test /tests/smoke.sh
 
+      # The server always requires auth: without OPENCODE_SERVER_PASSWORD it
+      # generates a random one and prints it. Basic auth, user `opencode`.
       - name: The server answers on its API
+        env:
+          OPENCODE_SERVER_PASSWORD: ci-test-password
         run: |
           docker run -d --name oc-serve -e OPENCODE_SKIP_SEED=1 \
+            -e OPENCODE_SERVER_PASSWORD \
             opencode-server:test serve --hostname 127.0.0.1 --port 4096
           ok=0
           for _ in $(seq 1 60); do
-            if docker exec oc-serve curl -fsS http://127.0.0.1:4096/api/info >info.json 2>/dev/null; then
+            if docker exec oc-serve curl -fsS -u "opencode:$OPENCODE_SERVER_PASSWORD" \
+                 http://127.0.0.1:4096/api/info >info.json 2>/dev/null; then
               ok=1
               break
             fi
@@ -67,6 +73,7 @@ jobs:
           [ "$ok" = 1 ] || { echo "the server never answered" >&2; exit 1; }
           cat info.json
           grep -q '"version"' info.json
+          docker run --rm -e OPENCODE_SKIP_SEED=1 opencode-server:test --version
 
       # The first-start seed is part of the contract: python and jq were the
       # two most-used binaries missing from the old image.
