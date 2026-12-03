@@ -116,8 +116,11 @@ RUN set -eu; \
       "@agentmemory/mcp@${AGENTMEMORY_VERSION}" \
       --no-audit --no-fund
 
-# gh CLI. The real binary lives outside PATH and the shim below is what runs:
+# gh CLI. The real binary lives outside PATH and the wrapper below is what runs:
 # it injects the rotating token from the mounted file, then execs the real one.
+# The wrapper sits in its own directory, placed ahead of the mise shims on PATH,
+# because mise can install its own gh and a shim would otherwise shadow this and
+# leave gh unauthenticated.
 RUN set -eu; \
     case "${TARGETARCH:-amd64}" in \
       amd64) arch=amd64 ;; \
@@ -168,8 +171,11 @@ RUN set -eu; \
 COPY rules/container.md /usr/local/share/opencode/rules/container.md
 COPY tools.txt /usr/local/share/opencode/tools.txt
 COPY bin/seed.sh /usr/local/bin/mise-seed
-COPY bin/gh /usr/local/bin/gh
+COPY bin/gh /usr/local/libexec/opencode/bin/gh
 COPY bin/git-credential-github /usr/local/libexec/opencode/git-credential-github
+# System git config: credential helper and the SSH-to-HTTPS rewrite. Read-only
+# at run time like the rest of the root filesystem.
+COPY etc/gitconfig /etc/gitconfig
 
 ARG USER_UID=1000
 ARG USER_GID=1000
@@ -179,7 +185,7 @@ ARG USER_GID=1000
 RUN groupadd --gid "${USER_GID}" opencode \
     && useradd --uid "${USER_UID}" --gid "${USER_GID}" --create-home \
          --home-dir /app --shell /bin/bash opencode \
-    && chmod 0755 /usr/local/bin/gh /usr/local/bin/mise-seed \
+    && chmod 0755 /usr/local/libexec/opencode/bin/gh /usr/local/bin/mise-seed \
          /usr/local/libexec/opencode/git-credential-github
 
 # Everything mise writes is under /app, the only persistent writable path.
@@ -194,7 +200,7 @@ ENV HOME=/app \
     MISE_STATE_DIR=/app/.local/state/mise \
     MISE_TMP_DIR=/app/.cache/mise/tmp \
     MISE_YES=1 \
-    PATH=/app/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+    PATH=/usr/local/libexec/opencode/bin:/app/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
 
 COPY entrypoint.sh /usr/local/bin/entrypoint
 

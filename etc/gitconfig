@@ -1,0 +1,17 @@
+# System git configuration for agent sessions.
+#
+# The credential helper answers with the installation token the host refreshes
+# into OPENCODE_GITHUB_TOKEN_FILE, so no credential is stored in this image or
+# in the state volume. There is no ssh client and no key in this container, so
+# GitHub SSH remotes are rewritten to the HTTPS URL that token can use.
+#
+# Baked in rather than supplied by the deployment: every session needs it, and a
+# composition that forgot the three GIT_CONFIG_* variables left git unable to
+# authenticate at all.
+
+[credential "https://github.com"]
+	helper = /usr/local/libexec/opencode/git-credential-github
+
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+	insteadOf = ssh://git@github.com/

@@ -15,12 +15,15 @@ directories and its home directory writable. Nothing personal is baked in.
 - `opencode`, from the versioned npm tarball, verified against that version's
   `dist.integrity`.
 - `mise`, from its release asset, verified against `SHASUMS256.txt`.
-- `gh`, with the real binary at `/usr/local/libexec/opencode/gh-real` and a shim
-  at `/usr/local/bin/gh` that injects the token from
-  `$OPENCODE_GITHUB_TOKEN_FILE` on every call.
+- `gh`, with the real binary at `/usr/local/libexec/opencode/gh-real` and a
+  wrapper at `/usr/local/libexec/opencode/bin/gh` that injects the token from
+  `$OPENCODE_GITHUB_TOKEN_FILE` on every call. That directory is first on
+  `PATH`, ahead of the mise shims, so a `gh` installed with mise cannot shadow
+  it and leave `gh` unauthenticated.
 - `git` credential helper at
-  `/usr/local/libexec/opencode/git-credential-github`, which reads the same file.
-  Point `credential.helper` at it with `GIT_CONFIG_*` (see below).
+  `/usr/local/libexec/opencode/git-credential-github`, which reads the same file,
+  wired up by the system config at `/etc/gitconfig`. That config also rewrites
+  `git@github.com:` to HTTPS, so pushes work with no ssh key in the container.
 - `node` and `@agentmemory/mcp`, because the shared opencode config runs
   `agentmemory-mcp`.
 - `sqlite3`, and the `docker` CLI with the compose plugin but **no daemon**.
@@ -45,7 +48,6 @@ the next start; `/app/log/mise-seed.log` has the detail. Set
 | `OPENCODE_GITHUB_TOKEN_FILE` | File holding a GitHub App installation token, refreshed by the host |
 | `OPENCODE_SERVER_PASSWORD` | Password the server requires from clients. Set it explicitly: without it the server generates a random one per start. Clients authenticate with HTTP Basic, user `opencode`. |
 | `OPENCODE_CONFIG_CONTENT` | Extra opencode config merged over the disk config (used for the rules glob) |
-| `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_n` / `GIT_CONFIG_VALUE_n` | Points `credential.helper` at the helper, and rewrites `git@github.com:` to HTTPS |
 | `OPENCODE_SKIP_SEED` | `1` skips the first-start toolchain seed |
 
 ## Mounts the image expects

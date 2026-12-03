@@ -33,8 +33,16 @@ On first start mise installs `python`, `uv`, `jq`, `ripgrep`, `shellcheck` and
 absent, read `/app/log/mise-seed.log` before concluding a tool is missing.
 
 `gh` and `git` authenticate with a short-lived token the host refreshes into a
-file. Do not print it, copy it, or write it to a file. Commits carry the user's
-identity from `/app/.gitconfig`; leave that file alone.
+file, and both read it on every invocation: there is nothing to log in to, so
+`gh auth login` is never the answer. Do not print the token, copy it, or write
+it to a file. GitHub SSH remotes are rewritten to HTTPS, so `git push` works
+without a key. Commits carry the user's identity from `/app/.gitconfig`; leave
+that file alone.
+
+Issue and pull-request work goes through `gh` (`gh issue create`, `gh pr
+create`). If `gh auth status` reports that you are not logged in, that is a
+fault in this image rather than a step you can complete yourself: report it
+instead of working around it.
 
 ## Docker
 

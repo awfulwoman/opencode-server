@@ -41,6 +41,27 @@ nothing=$(printf 'protocol=https\nhost=github.com\n\n' |
 printf '%s\n' "$nothing" | grep -qx 'password=' ||
   fail "credential helper did not empty out on a blank token"
 
+# gh must be the wrapper, not a mise shim. mise can install gh into the state
+# volume, and a shim ahead of the wrapper on PATH leaves gh unauthenticated.
+[ "$(command -v gh)" = /usr/local/libexec/opencode/bin/gh ] ||
+  fail "gh resolves to $(command -v gh), not the token-injecting wrapper"
+case "$PATH" in
+  /usr/local/libexec/opencode/bin:*) ;;
+  *) fail "the gh wrapper directory is not first on PATH: $PATH" ;;
+esac
+
+# The system git config must wire the helper and rewrite SSH remotes, so a
+# session needs no GIT_CONFIG_* variables from its deployment.
+answer=$(printf 'protocol=https\nhost=github.com\n\n' |
+  GIT_TERMINAL_PROMPT=0 OPENCODE_GITHUB_TOKEN_FILE="$tmp/token" \
+    git credential fill)
+printf '%s\n' "$answer" | grep -qx 'password=dummy-token-value' ||
+  fail "the system git config does not use the credential helper"
+
+rewritten=$(git ls-remote --get-url git@github.com:awfulwoman/opencode-server)
+[ "$rewritten" = "https://github.com/awfulwoman/opencode-server" ] ||
+  fail "an SSH GitHub remote was not rewritten to HTTPS (got: $rewritten)"
+
 # gh's shim must pass the file token through to the real binary.
 GH_TOKEN=x OPENCODE_GITHUB_TOKEN_FILE="$tmp/token" \
   gh auth token --hostname github.com >"$tmp/gh-token" 2>/dev/null ||
