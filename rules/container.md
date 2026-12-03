@@ -5,7 +5,9 @@ over the network; the tools run here, not on the client.
 
 Writable paths:
 
-- `/workspace` — the mounted project. All work goes here.
+- The project directories, mounted read-write at top-level paths such as
+  `/awfulwoman`. The composition decides which ones exist and where they are
+  mounted; `ls /` shows them. All work goes in one of them.
 - `/app` — your home: toolchains, caches and the session database. It persists
   across restarts.
 
@@ -68,7 +70,8 @@ supported route.
 
 ## Practical notes
 
-- Keep edits inside `/workspace`. Do not write outside it and `/app`.
+- Keep edits inside the mounted project directories and `/app`. Do not write
+  anywhere else.
 - The container has the memory and CPU limits the deployment gives it. A large
   build may be killed; report that rather than retrying blindly.
 - Sessions live in this container's database, so they survive a restart. Work

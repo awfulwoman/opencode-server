@@ -7,8 +7,8 @@ database, one auth store, one toolchain and one token are shared by
 construction.
 
 The image is the boundary: at run time it expects a read-only root filesystem,
-all capabilities dropped, `no-new-privileges`, and only the workspace and its
-home directory writable. Nothing personal is baked in.
+all capabilities dropped, `no-new-privileges`, and only the mounted project
+directories and its home directory writable. Nothing personal is baked in.
 
 ## What is in the image
 
@@ -54,18 +54,20 @@ the next start; `/app/log/mise-seed.log` has the detail. Set
 |---|---|---|
 | state directory | `/app` | rw — session database, auth, mise toolchains, caches |
 | opencode config | `/app/.config/opencode` | ro |
-| project | `/workspace` | rw |
+| project directories | top-level paths, for example `/awfulwoman` | rw |
 | token directory | `/run/opencode` | ro |
 
-`HOME`, the XDG directories and mise are all under `/app`.
+`HOME`, the XDG directories and mise are all under `/app`. The primary project
+mount is also the working directory, so a new session starts there.
 
 ## Run it
 
 ```bash
 docker run --rm -p 127.0.0.1:4096:4096 \
+  --workdir /awfulwoman \
   -v "$PWD/state:/app" \
   -v "$HOME/.config/opencode:/app/.config/opencode:ro" \
-  -v "$PWD:/workspace" \
+  -v "$HOME/Code/awfulwoman:/awfulwoman" \
   -v "$PWD/secrets:/run/opencode:ro" \
   -e OPENCODE_GITHUB_TOKEN_FILE=/run/opencode/gh-token \
   -e OPENCODE_SERVER_PASSWORD \

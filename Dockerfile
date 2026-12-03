@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
 
 # The opencode server image. The container is the boundary: read-only root
-# filesystem, all capabilities dropped, no-new-privileges, and only /workspace
-# and /app writable at run time (see the README for the expected mounts).
+# filesystem, all capabilities dropped, no-new-privileges, and only the mounted
+# project directories and /app writable at run time (see the README for the
+# expected mounts).
 #
 # Nothing personal is baked in. The toolchain that the agent uses for everyday
 # work is installed on first start by mise, into /app, so it lives on the
@@ -198,7 +199,8 @@ ENV HOME=/app \
 COPY entrypoint.sh /usr/local/bin/entrypoint
 
 USER ${USER_UID}:${USER_GID}
-WORKDIR /workspace
+# No WORKDIR: the composition sets `working_dir` to the primary project mount,
+# so the image does not presume a path.
 
 # tini -g: the first-start seed runs in the background, so PID 1 must forward
 # SIGTERM to the whole process group. Without it, `docker stop` sends SIGTERM to
